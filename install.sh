@@ -67,3 +67,20 @@ fi
 #                 location satisfies every target, so disable atomic writes.
 #                 Harmless on single-filesystem hosts.
 chezmoi init --apply --safe=false --force --source="$DOTFILES_DIR"
+
+# ---- persist the GitHub login ----
+# The devcontainer shim hands GH_TOKEN to this installer through --remote-env,
+# which reaches processes the devcontainer CLI starts but not sshd sessions
+# (herdr, Remote-SSH, plain `ssh`). Writing it to gh's own store makes
+# `gh auth git-credential`, the managed git credential helper, work there too.
+# gh refuses to store a login while the token variables are set, so clear them.
+# Never fatal: a missing or rejected token must not abort the dotfiles install.
+persist_gh_login() {
+  command -v gh >/dev/null 2>&1 || return 0
+  [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || return 0
+  token="${GH_TOKEN:-$GITHUB_TOKEN}"
+  env -u GH_TOKEN -u GITHUB_TOKEN gh auth status >/dev/null 2>&1 && return 0
+  printf '%s\n' "$token" | env -u GH_TOKEN -u GITHUB_TOKEN gh auth login --with-token ||
+    echo "warning: could not store the GitHub login; git over HTTPS will prompt" >&2
+}
+persist_gh_login || true
