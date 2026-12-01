@@ -21,19 +21,26 @@ agentPlugins:
     - codex
     - copilot
 
-  # What each agent calls the two operations. They are not interchangeable:
+  # What each agent calls each operation. They are not interchangeable:
   # `codex plugin uninstall` is not a subcommand at all, which is why a plugin
   # retired here stayed enabled in ~/.codex/config.toml through every outfit
-  # run — the call failed into the `|| true` and left no trace.
+  # run — the call failed into the `|| true` and left no trace. Codex has no
+  # plugin update: re-adding after a marketplace upgrade installs the latest.
   verbs:
     claude:
       install: install
+      update: update
+      refreshMarketplace: marketplace update
       uninstall: uninstall
     codex:
       install: add
+      update: add
+      refreshMarketplace: marketplace upgrade
       uninstall: remove
     copilot:
       install: install
+      update: update
+      refreshMarketplace: marketplace update
       uninstall: uninstall
 
   # Marketplaces to register, and which agents should register each one.

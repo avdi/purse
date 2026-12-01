@@ -1,0 +1,42 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/bash
+# Update context-mode to its latest release wherever it is already installed.
+# purse-outfit-agents updates every plugin, but only when run by hand; this
+# carries a context-mode update to each machine on its next apply.
+# Change the stamp below to push the next one: 2026-12-01
+#
+# Only touches agents that already have context-mode; never installs it, never
+# fails the apply.
+
+set -uo pipefail
+
+have() { command -v "$1" >/dev/null 2>&1; }
+note() { echo "→ context-mode: $*"; }
+
+update_claude_plugin() {
+  have claude || return 0
+  claude plugin list 2>/dev/null | grep -q 'context-mode@context-mode' || return 0
+  note "updating the Claude Code plugin"
+  claude plugin marketplace update context-mode >/dev/null 2>&1
+  claude plugin update context-mode@context-mode </dev/null || note "Claude Code update failed"
+}
+
+update_codex_plugin() {
+  have codex || return 0
+  grep -q 'context-mode@context-mode' "$HOME/.codex/config.toml" 2>/dev/null || return 0
+  note "updating the Codex plugin"
+  codex plugin marketplace upgrade context-mode >/dev/null 2>&1
+  codex plugin add context-mode@context-mode >/dev/null || note "Codex update failed"
+}
+
+update_npm_package() {
+  have context-mode && have npm || return 0
+  note "updating the global npm package"
+  npm install -g context-mode@latest >/dev/null 2>&1 || note "npm update failed"
+}
+
+update_claude_plugin
+update_codex_plugin
+update_npm_package
+exit 0
+{{- end -}}

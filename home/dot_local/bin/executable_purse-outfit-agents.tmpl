@@ -316,8 +316,9 @@ outfit_remove_retired_plugins() {
 #    (Claude Code, Codex CLI, GitHub Copilot CLI; see
 #    .chezmoidata/agent-plugins.yaml for why VS Code/Cursor/Devin/Antigravity
 #    are excluded). Built-in marketplaces are only auto-seeded on an interactive
-#    first launch, so we register them explicitly here. Codex uses `plugin add`
-#    where Claude/Copilot use `plugin install`; otherwise identical.
+#    first launch, so we register them explicitly here. Each run refreshes
+#    every marketplace and updates every plugin, so re-outfitting converges on
+#    the latest release; each agent's verbs are in agent-plugins.yaml.
 #    Packages without a compatible native plugin are installed globally through
 #    skills.sh for each detected fallback agent.
 # =============================================================================
@@ -330,12 +331,18 @@ outfit_agent_plugins() {
     {{- if has $agent .agents }}
     echo "→ {{ $agent }} plugin marketplace add {{ .source }}"
     {{ $agent }} plugin marketplace add "{{ .source }}" || warn "{{ $agent }} marketplace add failed: {{ .source }}"
+    echo "→ {{ $agent }} plugin {{ $verbs.refreshMarketplace }} {{ .name }}"
+    {{ $agent }} plugin {{ $verbs.refreshMarketplace }} "{{ .name }}" || warn "{{ $agent }} marketplace refresh failed: {{ .name }}"
     {{- end }}
     {{- end }}
     {{ range $.agentPlugins.plugins }}
     {{- if has $agent .agents }}
     echo "→ {{ $agent }} plugin {{ $verbs.install }} {{ .name }}@{{ .marketplace }}"
     {{ $agent }} plugin {{ $verbs.install }} "{{ .name }}@{{ .marketplace }}" || warn "{{ $agent }} plugin install failed: {{ .name }}@{{ .marketplace }}"
+    {{- if ne $verbs.update $verbs.install }}
+    echo "→ {{ $agent }} plugin {{ $verbs.update }} {{ .name }}@{{ .marketplace }}"
+    {{ $agent }} plugin {{ $verbs.update }} "{{ .name }}@{{ .marketplace }}" || warn "{{ $agent }} plugin update failed: {{ .name }}@{{ .marketplace }}"
+    {{- end }}
     {{- end }}
     {{- end }}
   elif wants {{ $agent }}; then
