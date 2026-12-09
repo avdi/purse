@@ -58,8 +58,7 @@
     "mailstrom-overlay@410labs-agent-infra": false,
     "ruby-lsp@claude-plugins-official": true,
     "figma@claude-plugins-official": true,
-    "iterate-on-docs@iterate-on-docs": true,
-    "context-mode@context-mode": true
+    "iterate-on-docs@iterate-on-docs": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {

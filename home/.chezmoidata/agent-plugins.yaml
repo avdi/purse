@@ -65,9 +65,6 @@ agentPlugins:
     - name: mattpocock
       source: mattpocock/skills
       agents: [claude]
-    - name: context-mode
-      source: mksglu/context-mode
-      agents: [claude, codex]
     - name: ponytail
       source: DietrichGebert/ponytail
       agents: [claude, codex]
@@ -93,9 +90,6 @@ agentPlugins:
     - name: mattpocock-skills
       marketplace: mattpocock
       agents: [claude]
-    - name: context-mode
-      marketplace: context-mode
-      agents: [claude, codex]
 
   # Retired from the shortlist above but possibly still installed on machines
   # outfitted under an older manifest. purse-outfit-agents uninstalls these
@@ -110,6 +104,9 @@ agentPlugins:
       # Only existed so copilot could reach superpowers; see below.
       - name: superpowers-marketplace
         agents: [copilot]
+      # Agents kept reaching for ctx_* tools the harness didn't expose.
+      - name: context-mode
+        agents: [claude, codex]
     plugins:
       # Subsumed by Claude Code's goals.
       - name: ralph-loop
@@ -126,6 +123,10 @@ agentPlugins:
       - name: superpowers
         marketplace: superpowers-marketplace
         agents: [copilot]
+      # Agents kept reaching for ctx_* tools the harness didn't expose.
+      - name: context-mode
+        marketplace: context-mode
+        agents: [claude, codex]
 
   # Universal Agent Skills packages for agents not covered by a package's
   # native plugin. `command` detects an installed agent; `target` is the

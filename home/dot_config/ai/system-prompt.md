@@ -30,7 +30,6 @@ Packaged on every machine. Pick by what you're trying to do, and offer a skill w
 **Understand code**
 - Orient in a repo (how does X work, where is Y): CodeGraph's `codegraph_explore` first. It returns symbol source and call paths in one call. If the repo has no `.codegraph/`, you are authorized to run `codegraph init` yourself; this supersedes the CodeGraph block below, which leaves indexing to the user.
 - Literal or regex matches: ripgrep, nearly always over Grep/grep/find.
-- Big output or many files (logs, test runs, large reads, fetched pages): context-mode keeps the bulk out of the context window. `ctx_execute` runs a script or command in a sandbox and returns only what it prints, `ctx_batch` runs several commands and answers queries over them, and `ctx_index` files a document or page. The full output stays in a local index, so `ctx_search` can re-query it later without rerunning anything, and after compaction `ctx_resume` and `ctx_search` bring back state and earlier output. Prefer these to dumping large output directly.
 
 **Look things up**
 - Library, framework, SDK or CLI docs: context7, not doc pages fetched from the web. If it falls short, Tavily.
