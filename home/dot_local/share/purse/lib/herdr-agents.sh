@@ -44,6 +44,7 @@ purse_agent_install_command() {
     codex)        echo "npm install -g --force @openai/codex" ;;
     opencode)     echo "npm install -g --force @opencode/cli" ;;
     copilot)      echo "npm install -g --force @github/copilot" ;;
+    qwen)         echo "npm install -g --force @qwen-code/qwen-code" ;;
     cursor-agent) echo "curl https://cursor.com/install -fsS | bash" ;;
     agy)          echo "curl -fsSL https://antigravity.google/cli/install.sh | bash" ;;
     *)            echo "" ;;

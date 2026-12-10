@@ -91,6 +91,13 @@ agentPlugins:
       marketplace: mattpocock
       agents: [claude]
 
+  # Qwen Code has no marketplace verbs; it installs `source:name` as an extension.
+  qwenExtensions:
+    - name: ponytail
+      source: DietrichGebert/ponytail
+    - name: worktrunk
+      source: max-sixty/worktrunk
+
   # Retired from the shortlist above but possibly still installed on machines
   # outfitted under an older manifest. purse-outfit-agents uninstalls these
   # explicitly so `chezmoi apply` + re-outfit actually converges existing
@@ -146,6 +153,8 @@ agentPlugins:
           target: opencode
         - command: devin
           target: devin
+        - command: qwen
+          target: qwen-code
     - source: max-sixty/worktrunk
       agents:
         - command: agy

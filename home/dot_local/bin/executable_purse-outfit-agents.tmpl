@@ -88,6 +88,7 @@ skills_target_for() {
     claude)       echo claude-code ;;
     agy)          echo antigravity-cli ;;
     copilot)      echo github-copilot ;;
+    qwen)         echo qwen-code ;;
     cursor-agent) echo cursor ;;
     codex|opencode|devin) echo "$1" ;;
     *) echo "" ;;
@@ -99,7 +100,7 @@ skills_target_for() {
 jq_upsert() {
   local cfg="$1" key="$2" name="$3" server="$4" tmp
   mkdir -p "$(dirname "$cfg")"
-  jq -e . "$cfg" >/dev/null 2>&1 || echo '{}' > "$cfg"
+  [ -s "$cfg" ] || echo '{}' > "$cfg"
   tmp=$(mktemp)
   jq --arg k "$key" --arg name "$name" --argjson server "$server" \
      '.[$k] = ((.[$k] // {}) + {($name): $server})' \
@@ -151,11 +152,9 @@ register_codex() {
   codex mcp add tavily -- "$tavily_cmd" ${tavily_args[@]+"${tavily_args[@]}"}
 }
 
-register_devin() {
-  local cfg="$HOME/.config/devin/config.json"
-  local gh
-  gh=$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
-        '{url:$url, transport:"http", headers:{Authorization:$auth}}')
+# args: <cfg> <github-server-json> — agents spell the http entry differently
+upsert_shortlist() {
+  local cfg="$1" gh="$2"
   jq_upsert "$cfg" mcpServers github "$gh"
   local pw
   pw=$(jq -n --arg cmd "$pw_cmd" --argjson args "$pw_args_json" \
@@ -173,6 +172,42 @@ register_devin() {
   tavily=$(jq -n --arg cmd "$tavily_cmd" --argjson args "$tavily_args_json" \
         '{command:$cmd, args:$args}')
   jq_upsert "$cfg" mcpServers tavily "$tavily"
+}
+
+register_devin() {
+  upsert_shortlist "$HOME/.config/devin/config.json" \
+    "$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
+        '{url:$url, transport:"http", headers:{Authorization:$auth}}')"
+}
+
+# gk and codegraph have no qwen installer, so their servers are written here too.
+# context7 is a plain server because its plugin prompts for an API key.
+register_qwen() {
+  local cfg="$HOME/.qwen/settings.json"
+  upsert_shortlist "$cfg" \
+    "$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
+        '{httpUrl:$url, headers:{Authorization:$auth}}')"
+  jq_upsert "$cfg" mcpServers context7 '{"httpUrl":"https://mcp.context7.com/mcp"}'
+  if have gk; then
+    jq_upsert "$cfg" mcpServers GitKraken '{"command":"gk","args":["mcp"]}'
+  fi
+  if have codegraph; then
+    jq_upsert "$cfg" mcpServers codegraph '{"command":"codegraph","args":["serve","--mcp"]}'
+  fi
+  apply_qwen_preferences "$cfg"
+}
+
+# The Claude output style and hooks, in qwen's settings (timeouts in ms). `//=`
+# leaves whatever is already chosen there.
+apply_qwen_preferences() {
+  local cfg="$1" tmp
+  tmp=$(mktemp)
+  jq --arg style '{{ (include "dot_claude/private_settings.json" | fromJson).outputStyle }}' \
+     --arg links "$HOME/.claude/hooks/wsl-links.sh" \
+     '.general.outputStyle //= $style
+      | .hooks.Stop //= [{hooks:[{type:"command", command:$links, timeout:10000}]}]
+      | .hooks.UserPromptSubmit //= [{hooks:[{type:"command", command:"codegraph prompt-hook"}]}]' \
+     "$cfg" > "$tmp" && mv "$tmp" "$cfg"
 }
 
 register_vscode() {
@@ -201,6 +236,7 @@ register_vscode() {
 unregister_claude() { claude mcp remove "$1" -s user >/dev/null 2>&1 || true; }
 unregister_codex()  { codex mcp remove "$1" >/dev/null 2>&1 || true; }
 unregister_devin()  { jq_delete "$HOME/.config/devin/config.json" mcpServers "$1"; }
+unregister_qwen()   { jq_delete "$HOME/.qwen/settings.json" mcpServers "$1"; }
 
 # `code --add-mcp` has no removing twin, so the user-profile registry is edited
 # directly wherever this machine keeps one.
@@ -349,6 +385,10 @@ outfit_agent_plugins() {
     warn "{{ $agent }} CLI not found; skipping plugin installation"
   fi
   {{ end }}
+
+  if wants qwen && have qwen; then
+    outfit_qwen_extensions
+  fi
 
   if ! have npx; then
     warn "npx not found; skipping skills.sh package installation"
@@ -552,8 +592,21 @@ outfit_codegraph() {
 restore_instruction_symlinks() {
   have chezmoi || return 0
   chezmoi apply --force "$HOME/.claude/CLAUDE.md" "$HOME/.gemini/GEMINI.md" \
-    "$HOME/.copilot/copilot-instructions.md" "$HOME/.config/opencode/AGENTS.md" >/dev/null 2>&1 \
+    "$HOME/.copilot/copilot-instructions.md" "$HOME/.config/opencode/AGENTS.md" \
+    "$HOME/.qwen/QWEN.md" >/dev/null 2>&1 \
     || warn "could not restore instruction-file symlinks"
+}
+
+# qwen converts Claude and Gemini plugins into its own "extensions".
+outfit_qwen_extensions() {
+  local installed
+  installed="$(qwen extensions list 2>/dev/null)"
+  {{ range .agentPlugins.qwenExtensions }}
+  grep -q "{{ .name }} (" <<<"$installed" \
+    || qwen extensions install "{{ .source }}:{{ .name }}" --consent </dev/null \
+    || warn "qwen extension install failed: {{ .name }}"
+  {{- end }}
+  qwen extensions update --all </dev/null || warn "qwen extension update failed"
 }
 
 # --- run ---------------------------------------------------------------------

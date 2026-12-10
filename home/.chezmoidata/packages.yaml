@@ -73,6 +73,7 @@ packages:
     #                              # Restore only with a package that's verified real.
     - "@opencode/cli"              # opencode (v2; v1 was "opencode-ai")
     - "@github/copilot"            # copilot
+    - "@qwen-code/qwen-code"       # qwen
 
   # Global npm packages that must be gone before agents_npm installs. Both
   # opencode packages own the `opencode` bin, so v1 has to be removed first.
