@@ -58,6 +58,7 @@ packages:
   # npm global packages — core tools (always installed via run_onchange)
   npm:
     - "@devcontainers/cli"         # devcontainer (dc alias)
+    - "bailian-cli"                # bl: Alibaba Cloud Model Studio
 
   # npm global packages — coding-agent CLIs (installed via purse-install-agents)
   # Requires Node.js 22+
