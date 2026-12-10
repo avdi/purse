@@ -12,7 +12,9 @@ untouched, so chezmoi stays the only writer. */ -}}
 {{- $servers := dict -}}
 {{- range $name, $server := .mcpServers -}}
 {{-   if not (has "opencode" $server.excludeAgents) -}}
-{{-     if eq $server.transport "http" -}}
+{{-     if hasKey $server "oauthClientId" -}}
+{{-       $_ := set $servers $name (dict "type" "remote" "enabled" true "url" $server.url "oauth" (dict "clientId" $server.oauthClientId)) -}}
+{{-     else if eq $server.transport "http" -}}
 {{-       $auth := printf "Bearer {env:%s}" (index $server.requiresEnv 0) -}}
 {{-       $_ := set $servers $name (dict "type" "remote" "enabled" true "url" $server.url "headers" (dict "Authorization" $auth)) -}}
 {{-     else -}}

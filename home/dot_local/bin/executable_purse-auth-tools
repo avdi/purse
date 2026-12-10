@@ -98,7 +98,7 @@ status_context7() {
   echo optional-unset; return 1
 }
 
-# kagi MCP: needs KAGI_API_KEY in the env (required; kagimcp inherits it).
+# kagi MCP: agents sign in with OAuth; antigravity sends KAGI_API_KEY instead.
 status_kagi() {
   [ -n "${KAGI_API_KEY:-}" ] && { echo authed; return 0; }
   echo unauthed; return 1
@@ -143,7 +143,7 @@ label_gh()       { echo "gh        GitHub CLI (git push/pull, gh commands)"; }
 label_gk()       { echo "gk        GitKraken CLI (git tooling + GitKraken MCP)"; }
 label_github()   { echo "github    GITHUB_PERSONAL_ACCESS_TOKEN (github MCP)"; }
 label_context7() { echo "context7  CONTEXT7_API_KEY (context7 MCP, optional)"; }
-label_kagi()     { echo "kagi      KAGI_API_KEY (kagi search MCP)"; }
+label_kagi()     { echo "kagi      KAGI_API_KEY (kagi MCP in antigravity)"; }
 label_tavily()   { echo "tavily    TAVILY_API_KEY (tavily search MCP)"; }
 
 # ── drive one tool: print status; in interactive mode, offer to remediate. ────

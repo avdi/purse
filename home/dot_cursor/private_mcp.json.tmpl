@@ -14,7 +14,9 @@ appears only where gk exists. */ -}}
 {{- $servers := dict -}}
 {{- range $name, $server := .mcpServers -}}
 {{-   if not (has "cursor" $server.excludeAgents) -}}
-{{-     if eq $server.transport "http" -}}
+{{-     if hasKey $server "oauthClientId" -}}
+{{-       $_ := set $servers $name (dict "url" $server.url "auth" (dict "CLIENT_ID" $server.oauthClientId)) -}}
+{{-     else if eq $server.transport "http" -}}
 {{-       $auth := printf "Bearer ${env:%s}" (index $server.requiresEnv 0) -}}
 {{-       $_ := set $servers $name (dict "url" $server.url "headers" (dict "Authorization" $auth)) -}}
 {{-     else -}}

@@ -133,8 +133,11 @@ register_claude() {
   claude mcp add playwright -s user -- "$pw_cmd" ${pw_args[@]+"${pw_args[@]}"}
   claude mcp remove ripgrep -s user >/dev/null 2>&1 || true
   claude mcp add ripgrep -s user -- "$rg_cmd" ${rg_args[@]+"${rg_args[@]}"}
-  claude mcp remove kagi -s user >/dev/null 2>&1 || true
-  claude mcp add kagi -s user -- "$kagi_cmd" ${kagi_args[@]+"${kagi_args[@]}"}
+  # Re-adding an OAuth server drops its sign-in, so only a changed entry is replaced.
+  if [ "$(jq -r '.mcpServers.kagi.url // empty' "$HOME/.claude.json" 2>/dev/null)" != "$kagi_url" ]; then
+    claude mcp remove kagi -s user >/dev/null 2>&1 || true
+    claude mcp add --transport http kagi "$kagi_url" -s user --client-id "$kagi_client_id"
+  fi
   claude mcp remove tavily -s user >/dev/null 2>&1 || true
   claude mcp add tavily -s user -- "$tavily_cmd" ${tavily_args[@]+"${tavily_args[@]}"}
 }
@@ -146,16 +149,21 @@ register_codex() {
   codex mcp add playwright -- "$pw_cmd" ${pw_args[@]+"${pw_args[@]}"}
   codex mcp remove ripgrep >/dev/null 2>&1 || true
   codex mcp add ripgrep -- "$rg_cmd" ${rg_args[@]+"${rg_args[@]}"}
-  codex mcp remove kagi >/dev/null 2>&1 || true
-  codex mcp add kagi -- "$kagi_cmd" ${kagi_args[@]+"${kagi_args[@]}"}
+  # `codex mcp add` waits on a browser sign-in, so the entry is written directly.
+  if [ "$(codex mcp get kagi --json 2>/dev/null | jq -r '.transport.url // empty')" != "$kagi_url" ]; then
+    codex mcp remove kagi >/dev/null 2>&1 || true
+    printf '\n[mcp_servers.kagi]\nurl = "%s"\n\n[mcp_servers.kagi.oauth]\nclient_id = "%s"\n' \
+      "$kagi_url" "$kagi_client_id" >> "$HOME/.codex/config.toml"
+  fi
   codex mcp remove tavily >/dev/null 2>&1 || true
   codex mcp add tavily -- "$tavily_cmd" ${tavily_args[@]+"${tavily_args[@]}"}
 }
 
-# args: <cfg> <github-server-json> — agents spell the http entry differently
+# args: <cfg> <github-json> <kagi-json> — agents spell http entries differently
 upsert_shortlist() {
-  local cfg="$1" gh="$2"
+  local cfg="$1" gh="$2" kagi="$3"
   jq_upsert "$cfg" mcpServers github "$gh"
+  jq_upsert "$cfg" mcpServers kagi "$kagi"
   local pw
   pw=$(jq -n --arg cmd "$pw_cmd" --argjson args "$pw_args_json" \
         '{command:$cmd, args:$args}')
@@ -164,10 +172,6 @@ upsert_shortlist() {
   rg=$(jq -n --arg cmd "$rg_cmd" --argjson args "$rg_args_json" \
         '{command:$cmd, args:$args}')
   jq_upsert "$cfg" mcpServers ripgrep "$rg"
-  local kagi
-  kagi=$(jq -n --arg cmd "$kagi_cmd" --argjson args "$kagi_args_json" \
-        '{command:$cmd, args:$args}')
-  jq_upsert "$cfg" mcpServers kagi "$kagi"
   local tavily
   tavily=$(jq -n --arg cmd "$tavily_cmd" --argjson args "$tavily_args_json" \
         '{command:$cmd, args:$args}')
@@ -177,7 +181,9 @@ upsert_shortlist() {
 register_devin() {
   upsert_shortlist "$HOME/.config/devin/config.json" \
     "$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
-        '{url:$url, transport:"http", headers:{Authorization:$auth}}')"
+        '{url:$url, transport:"http", headers:{Authorization:$auth}}')" \
+    "$(jq -n --arg url "$kagi_url" --arg id "$kagi_client_id" \
+        '{url:$url, transport:"http", oauthClientId:$id}')"
 }
 
 # gk and codegraph have no qwen installer, so their servers are written here too.
@@ -186,7 +192,9 @@ register_qwen() {
   local cfg="$HOME/.qwen/settings.json"
   upsert_shortlist "$cfg" \
     "$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
-        '{httpUrl:$url, headers:{Authorization:$auth}}')"
+        '{httpUrl:$url, headers:{Authorization:$auth}}')" \
+    "$(jq -n --arg url "$kagi_url" --arg id "$kagi_client_id" \
+        '{httpUrl:$url, oauth:{enabled:true, clientId:$id}}')"
   jq_upsert "$cfg" mcpServers context7 '{"httpUrl":"https://mcp.context7.com/mcp"}'
   if have gk; then
     jq_upsert "$cfg" mcpServers GitKraken '{"command":"gk","args":["mcp"]}'
@@ -232,8 +240,8 @@ register_vscode() {
         '{name:"ripgrep", command:$cmd, args:$args}')
   code --add-mcp "$rg"
   local kagi
-  kagi=$(jq -n --arg cmd "$kagi_cmd" --argjson args "$kagi_args_json" \
-        '{name:"kagi", command:$cmd, args:$args}')
+  kagi=$(jq -n --arg url "$kagi_url" --arg id "$kagi_client_id" \
+        '{name:"kagi", type:"http", url:$url, oauth:{clientId:$id}}')
   code --add-mcp "$kagi"
   local tavily
   tavily=$(jq -n --arg cmd "$tavily_cmd" --argjson args "$tavily_args_json" \
@@ -283,9 +291,8 @@ outfit_mcp_servers() {
   local rg_cmd='{{ (index .mcpServers "ripgrep").command }}'
   local rg_args=({{ range (index .mcpServers "ripgrep").args }}'{{ . }}' {{ end }})
   local rg_args_json='{{ (index .mcpServers "ripgrep").args | toJson }}'
-  local kagi_cmd='{{ (index .mcpServers "kagi").command }}'
-  local kagi_args=({{ range (index .mcpServers "kagi").args }}'{{ . }}' {{ end }})
-  local kagi_args_json='{{ (index .mcpServers "kagi").args | toJson }}'
+  local kagi_url='{{ (index .mcpServers "kagi").url }}'
+  local kagi_client_id='{{ (index .mcpServers "kagi").oauthClientId }}'
   local tavily_cmd='{{ (index .mcpServers "tavily").command }}'
   local tavily_args=({{ range (index .mcpServers "tavily").args }}'{{ . }}' {{ end }})
   local tavily_args_json='{{ (index .mcpServers "tavily").args | toJson }}'
@@ -296,10 +303,8 @@ outfit_mcp_servers() {
   local gh_bearer_envcolon="Bearer \${env:${gh_token_var}}"  # ${env:VAR}
   local gh_bearer_brace="Bearer {env:${gh_token_var}}"       # {env:VAR}
 
-  # kagi gets no env-var reference at all: kagimcp reads KAGI_API_KEY from the
-  # environment it inherits from the agent, which the shell (or the devcontainer
-  # shim) already populated from ~/.config/shell/secrets.sh. tavily likewise
-  # with TAVILY_API_KEY.
+  # tavily gets no env-var reference: tavily-mcp reads TAVILY_API_KEY from the
+  # environment it inherits from the agent.
 
   # An out-of-scope or missing agent is a normal, expected skip; a failed
   # registration warns but must not abort the run, or every later agent is

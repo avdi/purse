@@ -4,7 +4,7 @@ Rendered from .chezmoidata/mcp-servers.yaml. Copilot's own tokens and plugin
 state live next door in config.json, which stays entirely unmanaged; this file
 holds nothing but the shortlist.
 
-Copilot takes no HTTP servers here: it does not expand ${VAR} inside a header
+Copilot takes no HTTP server that needs a token here: it does not expand ${VAR} inside a header
 value, so the github entry would send the literal string and get a 400. It has
 its own GitHub connection instead. That exclusion is declared in the manifest — see excludeAgents.
 
@@ -13,7 +13,11 @@ untouched, so chezmoi stays the only writer. */ -}}
 {{- $servers := dict -}}
 {{- range $name, $server := .mcpServers -}}
 {{-   if not (has "copilot" $server.excludeAgents) -}}
-{{-     $_ := set $servers $name (dict "type" "local" "tools" (list "*") "command" $server.command "args" $server.args) -}}
+{{-     if hasKey $server "oauthClientId" -}}
+{{-       $_ := set $servers $name (dict "type" "http" "tools" (list "*") "url" $server.url "oauthClientId" $server.oauthClientId "oauthPublicClient" true) -}}
+{{-     else -}}
+{{-       $_ := set $servers $name (dict "type" "local" "tools" (list "*") "command" $server.command "args" $server.args) -}}
+{{-     end -}}
 {{-   end -}}
 {{- end -}}
 {{- if lookPath "gk" -}}
