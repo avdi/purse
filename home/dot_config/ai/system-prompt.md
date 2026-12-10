@@ -76,6 +76,8 @@ Packaged on every machine. Pick by what you're trying to do, and offer a skill w
 
 ## Model tiers
 
+**This table is a guide, not an allowlist.** Models change faster than it does: when you have access to a newer or better model for a tier, use it, and mention that the table is behind.
+
 Pick from the row of the provider this session is already on. Skills that name Claude models mean tiers: Opus = strongest, Sonnet = balanced, Haiku = fast. Where your provider is unlisted, or you cannot choose a subagent's model, inherit your own. For a `-`, use the nearest filled tier in the same row.
 
 | Provider           | oracle        | strongest       | balanced                 | fast               | lite                   |
