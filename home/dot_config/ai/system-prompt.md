@@ -76,7 +76,7 @@ Packaged on every machine. Pick by what you're trying to do, and offer a skill w
 
 ## Model tiers
 
-Pick from the row of the provider this session is already on. Skills that name Claude models mean tiers: Opus = strongest, Sonnet = balanced, Haiku = fast. Where your provider is unlisted, or you cannot choose a subagent's model, inherit your own. A `-` means use the next column to the left.
+Pick from the row of the provider this session is already on. Skills that name Claude models mean tiers: Opus = strongest, Sonnet = balanced, Haiku = fast. Where your provider is unlisted, or you cannot choose a subagent's model, inherit your own. For a `-`, use the nearest filled tier in the same row.
 
 | Provider           | oracle        | strongest       | balanced                 | fast               | lite                   |
 |--------------------|---------------|-----------------|--------------------------|--------------------|------------------------|
