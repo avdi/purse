@@ -154,7 +154,7 @@ Registration is per-agent: agents with a non-interactive MCP CLI are configured
 via that CLI (`claude`, `codex`, `copilot`, `vscode`); agents whose CLI
 triggers an OAuth/browser login or that lack a CLI are configured by merging JSON
 directly into their config file with `jq` (`cursor`, `opencode`, `devin`,
-`antigravity`, `qwen`).
+`antigravity`, `qwen`, `mcode`).
 
 **Qwen Code** has no `gk`, `codegraph` or plugin-marketplace installer, so
 `register_qwen` writes those servers, the Claude output style and the hooks into

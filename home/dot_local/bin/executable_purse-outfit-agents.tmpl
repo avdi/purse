@@ -186,7 +186,28 @@ register_devin() {
         '{url:$url, transport:"http", oauthClientId:$id}')"
 }
 
-# gk and codegraph have no qwen installer, so their servers are written here too.
+# For agents that neither `gk mcp install` nor `codegraph install` knows.
+upsert_gk_and_codegraph() {
+  local cfg="$1"
+  if have gk; then
+    jq_upsert "$cfg" mcpServers GitKraken '{"command":"gk","args":["mcp"]}'
+  fi
+  if have codegraph; then
+    jq_upsert "$cfg" mcpServers codegraph '{"command":"codegraph","args":["serve","--mcp"]}'
+  fi
+}
+
+register_mcode() {
+  local cfg="$HOME/.minimax/mcp.json"
+  upsert_shortlist "$cfg" \
+    "$(jq -n --arg url "$gh_url" --arg auth "$gh_bearer_dollar" \
+        '{type:"http", url:$url, headers:{Authorization:$auth}}')" \
+    "$(jq -n --arg url "$kagi_url" --arg id "$kagi_client_id" \
+        '{type:"http", url:$url, oauth:{clientId:$id}}')"
+  jq_upsert "$cfg" mcpServers context7 '{"type":"http","url":"https://mcp.context7.com/mcp"}'
+  upsert_gk_and_codegraph "$cfg"
+}
+
 # context7 is a plain server because its plugin prompts for an API key.
 register_qwen() {
   local cfg="$HOME/.qwen/settings.json"
@@ -196,12 +217,7 @@ register_qwen() {
     "$(jq -n --arg url "$kagi_url" --arg id "$kagi_client_id" \
         '{httpUrl:$url, oauth:{enabled:true, clientId:$id}}')"
   jq_upsert "$cfg" mcpServers context7 '{"httpUrl":"https://mcp.context7.com/mcp"}'
-  if have gk; then
-    jq_upsert "$cfg" mcpServers GitKraken '{"command":"gk","args":["mcp"]}'
-  fi
-  if have codegraph; then
-    jq_upsert "$cfg" mcpServers codegraph '{"command":"codegraph","args":["serve","--mcp"]}'
-  fi
+  upsert_gk_and_codegraph "$cfg"
   apply_qwen_preferences "$cfg"
   add_qwen_token_plan "$cfg"
 }
@@ -254,6 +270,7 @@ unregister_claude() { claude mcp remove "$1" -s user >/dev/null 2>&1 || true; }
 unregister_codex()  { codex mcp remove "$1" >/dev/null 2>&1 || true; }
 unregister_devin()  { jq_delete "$HOME/.config/devin/config.json" mcpServers "$1"; }
 unregister_qwen()   { jq_delete "$HOME/.qwen/settings.json" mcpServers "$1"; }
+unregister_mcode()  { jq_delete "$HOME/.minimax/mcp.json" mcpServers "$1"; }
 
 # `code --add-mcp` has no removing twin, so the user-profile registry is edited
 # directly wherever this machine keeps one.

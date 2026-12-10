@@ -99,6 +99,7 @@ It is symlinked into each AI agent's expected location:
 - `~/.claude/CLAUDE.md` (Claude Code)
 - `~/.copilot/copilot-instructions.md` (GitHub Copilot CLI)
 - `~/.qwen/QWEN.md` (Qwen Code)
+- `~/.minimax/AGENTS.md` (MiniMax Code)
 - `~/.gemini/GEMINI.md` (Gemini CLI)
 
 It can be re-added back into the dotfile source with `chezmoi re-add ~/.config/ai/system-prompt.md`.

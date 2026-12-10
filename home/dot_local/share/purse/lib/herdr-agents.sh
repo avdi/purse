@@ -23,7 +23,7 @@
 
 # Every command we are willing to wrap. Order is display order.
 purse_agent_commands() {
-  echo "claude codex gemini cursor-agent agy opencode copilot amp droid grok kimi hermes qoder qwen kiro kilo maki cline devin omp pi mastracode"
+  echo "claude codex gemini cursor-agent agy opencode copilot amp droid grok kimi hermes qoder qwen kiro kilo maki cline devin omp pi mastracode mcode"
 }
 
 # The herdr agent label for a command, or nothing when herdr has no such agent.
@@ -45,6 +45,7 @@ purse_agent_install_command() {
     opencode)     echo "npm install -g --force @opencode/cli" ;;
     copilot)      echo "npm install -g --force @github/copilot" ;;
     qwen)         echo "npm install -g --force @qwen-code/qwen-code" ;;
+    mcode)        echo "npm install -g --force @minimax-ai/code" ;;
     cursor-agent) echo "curl https://cursor.com/install -fsS | bash" ;;
     agy)          echo "curl -fsSL https://antigravity.google/cli/install.sh | bash" ;;
     *)            echo "" ;;
