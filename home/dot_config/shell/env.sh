@@ -97,6 +97,11 @@ fi
 # shellcheck disable=SC1091
 [ -r /dev/shm/purse-secrets.sh ] && . /dev/shm/purse-secrets.sh
 
+# One Alibaba Token Plan key: qwen reads the vault's name, opencode reads this one.
+if [ -n "${BAILIAN_TOKEN_PLAN_API_KEY:-}" ]; then
+  export ALIBABA_TOKEN_PLAN_API_KEY="$BAILIAN_TOKEN_PLAN_API_KEY"
+fi
+
 # Inside a devcontainer with the devcontainer-bridge (dbr) feature installed,
 # route $BROWSER through dbr-open so URLs opened by container tools land in
 # the host browser. Harmless no-op outside containers / when dbr isn't present.

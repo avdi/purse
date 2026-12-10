@@ -1,0 +1,311 @@
+{
+  "modelProviders": {
+    "openai": [
+      {
+        "id": "qwen3.7-plus",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen3.7-plus",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "toggleOnly": true,
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "extra_body": {
+            "enable_thinking": true
+          },
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true,
+            "video": true
+          }
+        }
+      },
+      {
+        "id": "qwen3.7-max",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen3.7-max",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "toggleOnly": true,
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "extra_body": {
+            "enable_thinking": true
+          },
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "qwen4-max",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen4-max",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "defaultEffort": "high",
+            "disableField": "reasoning_effort"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true,
+            "video": true
+          }
+        }
+      },
+      {
+        "id": "qwen3.8-max",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen3.8-max",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "defaultEffort": "xhigh",
+            "disableField": "reasoning_effort"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true,
+            "video": true
+          }
+        }
+      },
+      {
+        "id": "qwen3.6-flash",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen3.6-flash",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "toggleOnly": true,
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "extra_body": {
+            "enable_thinking": true
+          },
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "name": "[ModelStudio Token Plan for Global/Intl] deepseek-v4-pro",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "high",
+              "max"
+            ],
+            "defaultEffort": "high",
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "deepseek-v4-flash-0731",
+        "name": "[ModelStudio Token Plan for Global/Intl] deepseek-v4-flash-0731",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "high",
+              "max"
+            ],
+            "defaultEffort": "high",
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "[ModelStudio Token Plan for Global/Intl] deepseek-v4.1-flash",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "high",
+              "max"
+            ],
+            "defaultEffort": "high",
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true
+          }
+        }
+      },
+      {
+        "id": "deepseek-v4.1-flash-1017",
+        "name": "[ModelStudio Token Plan for Global/Intl] deepseek-v4.1-flash-1017",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "high",
+              "max"
+            ],
+            "defaultEffort": "high",
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true
+          }
+        }
+      },
+      {
+        "id": "glm-5.3",
+        "name": "[ModelStudio Token Plan for Global/Intl] glm-5.3",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "toggleOnly": true,
+            "canDisable": false,
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "extra_body": {
+            "enable_thinking": true
+          },
+          "thinkingMandatory": true,
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "glm-5.2",
+        "name": "[ModelStudio Token Plan for Global/Intl] glm-5.2",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "toggleOnly": true,
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "extra_body": {
+            "enable_thinking": true
+          },
+          "contextWindowSize": 1000000
+        }
+      },
+      {
+        "id": "qwen3.8-flash",
+        "name": "[ModelStudio Token Plan for Global/Intl] qwen3.8-flash",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "defaultEffort": "xhigh",
+            "disableField": "reasoning_effort"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000,
+          "modalities": {
+            "image": true,
+            "video": true
+          }
+        }
+      },
+      {
+        "id": "deepseek-v4-pro-0813",
+        "name": "[ModelStudio Token Plan for Global/Intl] deepseek-v4-pro-0813",
+        "capabilities": {
+          "reasoning": {
+            "thinking": true,
+            "efforts": [
+              "low",
+              "high",
+              "max"
+            ],
+            "defaultEffort": "high",
+            "disableField": "enable_thinking"
+          }
+        },
+        "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+        "envKey": "BAILIAN_TOKEN_PLAN_API_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1000000
+        }
+      }
+    ]
+  },
+  "providerMetadata": {
+    "token-plan": {
+      "version": "635230ed6c5cf97edc5774c08ffe389f0d4a46745ade953db8bf64f54b9b963d",
+      "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+    }
+  },
+  "security": {
+    "auth": {
+      "selectedType": "openai"
+    }
+  },
+  "model": {
+    "name": "qwen3.7-plus",
+    "baseUrl": ""
+  }
+}

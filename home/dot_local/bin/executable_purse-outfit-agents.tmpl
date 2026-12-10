@@ -195,6 +195,15 @@ register_qwen() {
     jq_upsert "$cfg" mcpServers codegraph '{"command":"codegraph","args":["serve","--mcp"]}'
   fi
   apply_qwen_preferences "$cfg"
+  add_qwen_token_plan "$cfg"
+}
+
+# The Token Plan models, as qwen's own /auth setup writes them. Settings already
+# in qwen win, so a newer model list from /auth is kept.
+add_qwen_token_plan() {
+  local cfg="$1" preset="$HOME/.config/purse/qwen-token-plan.json" tmp
+  tmp=$(mktemp)
+  jq -s '.[0] * .[1]' "$preset" "$cfg" > "$tmp" && mv "$tmp" "$cfg"
 }
 
 # The Claude output style and hooks, in qwen's settings (timeouts in ms). `//=`
