@@ -227,7 +227,10 @@ register_qwen() {
 add_qwen_token_plan() {
   local cfg="$1" preset="$HOME/.config/purse/qwen-token-plan.json" tmp
   tmp=$(mktemp)
-  jq -s '.[0] * .[1]' "$preset" "$cfg" > "$tmp" && mv "$tmp" "$cfg"
+  # qwen4-max costs less than the older Max models, so they are not offered.
+  jq -s '.[0] * .[1]
+         | .modelProviders.openai |= map(select(.id | IN("qwen3.7-max", "qwen3.8-max") | not))' \
+    "$preset" "$cfg" > "$tmp" && mv "$tmp" "$cfg"
 }
 
 # The Claude output style and hooks, in qwen's settings (timeouts in ms). `//=`
