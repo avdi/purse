@@ -121,7 +121,7 @@ up mid-session — you must start a fresh session for it to register. Two ways:
   ```bash
   claude -p "Use the Task tool to launch the 'probe' subagent with prompt \
     'Run your probe.'. Output its report verbatim." \
-    --dangerously-skip-permissions --model claude-haiku-4-5-20251001
+    --dangerously-skip-permissions --model haiku
   ```
 
 Note a stock `claude -p` and an orchestrated/child session (`CLAUDE_CODE_CHILD_SESSION=1`)

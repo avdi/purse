@@ -74,7 +74,22 @@ Packaged on every machine. Pick by what you're trying to do, and offer a skill w
 
 - All things being equal and if Ruby is available I prefer one-off or glue scripts in Ruby. But defer to project norms.
 
-## Administrivia
+## Model tiers
+
+Pick from the row of the provider this session is already on. Skills that name Claude models mean tiers: Opus = strongest, Sonnet = balanced, Haiku = fast. Where your provider is unlisted, or you cannot choose a subagent's model, inherit your own. A `-` means use the next column to the left.
+
+| Provider           | oracle        | strongest       | balanced                 | fast               | lite                   |
+|--------------------|---------------|-----------------|--------------------------|--------------------|------------------------|
+| Claude Code        | fable         | opus            | sonnet                   | haiku              | -                      |
+| Copilot            | gpt-6.2-astra | claude-opus-5.5 | claude-sonnet-5.5        | claude-haiku-5.5   | mai-code-2-flash       |
+| alibaba-token-plan | kimi-k3.1-pro | qwen4-max       | deepseek-v4.1-flash-1017 | qwen3.8-flash      | deepseek-v4-flash-0731 |
+| opencode-go        | kimi-k3.1-pro | glm-5.4         | deepseek-v4.1-flash      | minimax-m3.1-flash | hy4-flash              |
+| minimax            | -             | MiniMax-M4      | MiniMax-M4               | MiniMax-M3.1-Flash | -                      |
+
+- **oracle**: Mycroft and other rare, deep planning.
+- **lite**: mechanical work with a checkable result, such as renames, extraction and summarizing logs.
+- Audits and security review off Claude run on balanced or above.
+
 
 This file is managed by chezmoi, sourcing config from Avdi's dotfiles repo https://github.com/avdi/purse. It lives at `~/.config/ai/system-prompt.md`.
 
