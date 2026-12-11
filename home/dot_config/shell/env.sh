@@ -102,9 +102,13 @@ if [ -n "${BAILIAN_TOKEN_PLAN_API_KEY:-}" ]; then
   export ALIBABA_TOKEN_PLAN_API_KEY="$BAILIAN_TOKEN_PLAN_API_KEY"
 fi
 
-# Inside a devcontainer with the devcontainer-bridge (dbr) feature installed,
-# route $BROWSER through dbr-open so URLs opened by container tools land in
-# the host browser. Harmless no-op outside containers / when dbr isn't present.
-if [ -z "${BROWSER:-}" ] && command -v dbr-open >/dev/null 2>&1; then
-  export BROWSER=dbr-open
+# $BROWSER: inside a container, dbr-open hands URLs to the host's dbr daemon.
+# On a host, dbr-open would wait on a daemon that only containers talk to, so
+# WSL opens the Windows browser with wslview instead.
+if [ -z "${BROWSER:-}" ]; then
+  if [ -f /.dockerenv ] && command -v dbr-open >/dev/null 2>&1; then
+    export BROWSER=dbr-open
+  elif [ -n "${WSL_DISTRO_NAME:-}" ] && command -v wslview >/dev/null 2>&1; then
+    export BROWSER=wslview
+  fi
 fi

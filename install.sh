@@ -80,6 +80,10 @@ persist_gh_login() {
   [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || return 0
   token="${GH_TOKEN:-$GITHUB_TOKEN}"
   env -u GH_TOKEN -u GITHUB_TOKEN gh auth status >/dev/null 2>&1 && return 0
+  # Store only long-lived tokens (personal, fine-grained, OAuth). An app
+  # installation or user-to-server token (ghs_, ghu_) expires within hours and
+  # would leave gh holding an invalid login.
+  case "$token" in ghp_* | github_pat_* | gho_*) ;; *) return 0 ;; esac
   printf '%s\n' "$token" | env -u GH_TOKEN -u GITHUB_TOKEN gh auth login --with-token ||
     echo "warning: could not store the GitHub login; git over HTTPS will prompt" >&2
 }
