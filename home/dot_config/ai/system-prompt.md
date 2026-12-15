@@ -117,7 +117,9 @@ Naming a model always runs that model: there is no silent fallback in either dir
 
 **Stopping a running subagent.** There is no abort tool for a dispatched session. `opencode session delete <sessionID>` cancels it and removes it (the session's own completion notice then reports it as cancelled).
 
-Measured 2026-12-15, so the next session does not have to rediscover it: the **alibaba token plan serves deepseek, qwen and glm but does not entitle Kimi** (`kimi-k3.1-pro`, `kimi-k2.7-code` and `kimi-k2.6` all answer "Access to model denied"; `kimi-k2.5` is absent from the harness registry), while `alibaba-token-plan-cn` answers "Invalid API-key provided". Kimi comes from `opencode-go`, whose credits were restored that day.
+Measured 2026-12-15, so the next session does not have to rediscover it: the **alibaba token plan serves deepseek, qwen and glm but does not entitle Kimi** (`kimi-k3.1-pro`, `kimi-k2.7-code` and `kimi-k2.6` all answer "Access to model denied"; `kimi-k2.5` is absent from the harness registry), while `alibaba-token-plan-cn` answers "Invalid API-key provided". Kimi comes from `opencode-go`.
+
+**A provider's balance can run out mid-session, and it takes a whole batch of dispatches with it.** On 2026-12-15 the OpenCode Go balance was restored in the morning, carried several heavy dispatches, and then answered "Your OpenCode Go limit is used up" — five in-flight agents died at their first model call. Two lessons: re-dispatch immediately rather than re-deriving the state (nothing was half-written, so the packets were still cheap to send again), and know the fallback tier before you need it — Avdi's standing order for that day was "Use opencode Go if you can; otherwise minimax m4 via minimax plan" (`MiniMax-M4` is minimax's strong tier; `MiniMax-M3.1-Flash` is its fast one). When a batch dies this way, say which provider ran out, so the person can top it up rather than guess.
 
 
 This file is managed by chezmoi, sourcing config from Avdi's dotfiles repo https://github.com/avdi/purse. It lives at `~/.config/ai/system-prompt.md`.
