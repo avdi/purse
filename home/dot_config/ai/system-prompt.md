@@ -92,6 +92,33 @@ Pick from the row of the provider this session is already on. Skills that name C
 - **lite**: mechanical work with a checkable result, such as renames, extraction and summarizing logs.
 - Audits and security review off Claude run on balanced or above.
 
+## Finding out which model you can actually run
+
+The tier table names models; the account decides which of them you get. Three commands settle it, and they are worth running before quoting a model at anyone.
+
+In OpenCode (and other OpenCode-compatible harnesses):
+
+- `opencode models` — the live list of model ids per provider. `~/.cache/opencode/models.json` is a **cache and it goes stale**: it omitted `kimi-k3.1-pro` from a provider that in fact served it, which reads as "not available". The CLI is the truth.
+- `opencode auth list` — which providers are connected, and whether each credential is stored or comes from the environment. A provider that is not listed cannot be dispatched at all.
+- **A listed id is not an entitled id.** The API can still answer `Access to model denied` for a model the catalogue advertises, and `Invalid API-key provided` when a provider id does not match the key you hold (for example an `-cn` provider variant with a non-CN key).
+
+Separate the failure modes with a one-word probe dispatch — ask a cheap agent to reply with a single word, on the model you suspect:
+
+| What comes back | What it means |
+| --- | --- |
+| the word | that model is entitled and working |
+| `Access to model denied` | the provider is alive but does not entitle that model — other models on the same provider may still work |
+| `Invalid API-key provided` | wrong key for that provider id; the credential belongs to another account or region |
+| quota or rate-limit error | the plan is out of credit; no model on that provider will work |
+
+Naming a model always runs that model: there is no silent fallback in either direction. A denied model therefore fails the dispatch outright rather than quietly running something else — which is why the probe is cheap and worth doing before a fan-out.
+
+**Verify what actually ran.** The session database at `~/.local/share/opencode/opencode.db` (table `session_v2`, column `model`) records the provider and model id every session really used, including dispatches. `sqlite3 ~/.local/share/opencode/opencode.db "select id, title, model from session_v2 order by rowid desc limit 8;"` answers "which model was that, actually" without guessing.
+
+**Stopping a running subagent.** There is no abort tool for a dispatched session. `opencode session delete <sessionID>` cancels it and removes it (the session's own completion notice then reports it as cancelled).
+
+Measured 2026-12-15, so the next session does not have to rediscover it: the **alibaba token plan serves deepseek, qwen and glm but does not entitle Kimi** (`kimi-k3.1-pro`, `kimi-k2.7-code` and `kimi-k2.6` all answer "Access to model denied"; `kimi-k2.5` is absent from the harness registry), while `alibaba-token-plan-cn` answers "Invalid API-key provided". Kimi comes from `opencode-go`, whose credits were restored that day.
+
 
 This file is managed by chezmoi, sourcing config from Avdi's dotfiles repo https://github.com/avdi/purse. It lives at `~/.config/ai/system-prompt.md`.
 
