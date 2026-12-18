@@ -151,6 +151,13 @@ container_daemon_pid() {
   in_container "$1" pgrep -f 'dbr container-daemon' | head -1 | tr -d '\r\n' || true
 }
 
+# Two container daemons in one container (say, two reconcile passes racing to
+# start one) knock each other off: the host drops and re-forwards every port
+# about once a second. Keep the lowest pid, stop the rest.
+extra_container_daemon_pids() {
+  in_container "$1" pgrep -f 'dbr container-daemon' | tail -n +2 | tr -d '\r' || true
+}
+
 # Docker's embedded DNS resolver binds 127.0.0.11 — 0B00007F in the little-endian
 # hex /proc/net/tcp speaks — on a per-container random high port, and it belongs
 # to no process the daemon can see into. It is the one unresolvable port we are
@@ -396,6 +403,11 @@ reconcile() {
       log "$name: stopping a host daemon that should not be in a container (pid $stray)"
       in_container "$id" kill "$stray" || true
     fi
+
+    for pid in $(extra_container_daemon_pids "$id"); do
+      log "$name: stopping a duplicate container daemon (pid $pid)"
+      in_container "$id" kill "$pid" || true
+    done
 
     if container_daemon_running "$id"; then
       pid="$(container_daemon_pid "$id")"
