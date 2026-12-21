@@ -1,7 +1,11 @@
 ---
 description: {{ template "mycroft-description" }}
 mode: subagent
-model: alibaba-token-plan/kimi-k3.1-pro
+# No model pin: a pinned provider/model dies the moment the session runs on a
+# plan that does not serve it ("Access to model denied"). With no pin, a
+# subagent inherits the parent session's model and starts on any provider.
+# The dispatcher names the oracle tier per dispatch: opencode-go/kimi-k3.1-pro
+# where OpenCode Go serves it; on the minimax plan, minimax-coding-plan/MiniMax-M4.
 ---
 
 {{ template "mycroft-body" . }}
