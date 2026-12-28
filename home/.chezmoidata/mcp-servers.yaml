@@ -62,6 +62,15 @@ mcpServers:
     # tavily-mcp reads TAVILY_API_KEY out of its inherited environment — no env
     # block in any agent config. The var reaches the agent from
     # ~/.config/shell/secrets.sh, and the devcontainer shim forwards it.
+  plannotator-inbox:
+    description: "Plannotator Inbox: agents post questions and plans, the user answers in the browser"
+    transport: stdio
+    command: plannotator
+    args: ["inbox", "mcp"]
+    requiresEnv: []
+    # Claude gets the Inbox from the plannotator plugin, whose replies arrive
+    # as a new turn instead of waiting for the agent to call read_thread.
+    excludeAgents: [claude]
 
 # Servers dropped from the shortlist. The rendered registries lose them on the
 # next apply by themselves; the merged ones in mcpAgents keep a server until

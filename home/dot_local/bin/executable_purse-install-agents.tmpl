@@ -52,6 +52,12 @@ fi
 echo "→ Installing/updating Antigravity CLI (agy)..."
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 
+# ---- plannotator ------------------------------------------------------------
+# Binary only: purse-outfit-agents owns the per-agent wiring of its Inbox.
+
+echo "→ Installing/updating plannotator..."
+curl -fsSL https://plannotator.ai/install.sh | bash -s -- --minimal --non-interactive
+
 cat <<'EOF'
 
 ✅ AI agent CLIs installed.

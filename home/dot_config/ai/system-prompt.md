@@ -55,6 +55,7 @@ Packaged on every machine. Pick by what you're trying to do, and offer a skill w
 - Find PRs that need attention: GitKraken's `gitlens_launchpad`. GitKraken also spans multi-repo workspaces and issues/PRs across GitHub, GitLab, Bitbucket and Azure. github MCP or `gh` for repos not checked out, GitHub-wide code search, releases and CI.
 
 **Work with the human**
+- A question for me (a decision, a blocker, a plan to approve): post it to the Plannotator Inbox (`plannotator_inbox`, or the `plannotator-inbox` MCP server), then carry on with work that does not hang on the answer. The answer arrives as your next turn, or through `read_thread`.
 - Steps only a human can do (credentials, dashboards, cutovers): `wizard`.
 - A decision you can't answer alone: `to-questionnaire`.
 - Your last message didn't land: `wait-what`.

@@ -68,6 +68,9 @@ agentPlugins:
     - name: ponytail
       source: DietrichGebert/ponytail
       agents: [claude, codex]
+    - name: plannotator
+      source: backnotprop/plannotator
+      agents: [claude]
 
   # Plugins to install, in `name@marketplace` form, and which agents should
   # install each one.
@@ -89,6 +92,9 @@ agentPlugins:
       agents: [claude, codex]
     - name: mattpocock-skills
       marketplace: mattpocock
+      agents: [claude]
+    - name: plannotator
+      marketplace: plannotator
       agents: [claude]
 
   # Qwen Code has no marketplace verbs; it installs `source:name` as an extension.
