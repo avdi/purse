@@ -353,6 +353,13 @@ outfit_mcp_servers() {
 done
 }
 
+# The Plannotator plugin for opencode ships its Inbox tool switched off.
+outfit_plannotator_inbox_tool() {
+  wants opencode && have opencode && have plannotator && have jq || return 0
+  echo "→ plannotator: switching on the Inbox tool for opencode"
+  jq_upsert "$HOME/.plannotator/config.json" inboxTool opencode true
+}
+
 # The CLI command behind a manifest name. Most agents answer to their own name;
 # these three do not.
 mcp_agent_command() {
@@ -674,6 +681,7 @@ outfit_skills_ref
 outfit_global_skills
 outfit_gitkraken_mcp
 outfit_codegraph
+outfit_plannotator_inbox_tool
 restore_instruction_symlinks
 
 # Scrub any PATH lines injected into ~/.bashrc / ~/.profile by tool installers
