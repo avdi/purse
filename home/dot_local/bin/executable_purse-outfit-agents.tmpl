@@ -157,6 +157,8 @@ register_codex() {
   fi
   codex mcp remove tavily >/dev/null 2>&1 || true
   codex mcp add tavily -- "$tavily_cmd" ${tavily_args[@]+"${tavily_args[@]}"}
+  codex mcp remove plannotator-inbox >/dev/null 2>&1 || true
+  codex mcp add plannotator-inbox -- "$pl_cmd" ${pl_args[@]+"${pl_args[@]}"}
 }
 
 # args: <cfg> <github-json> <kagi-json> — agents spell http entries differently
@@ -176,6 +178,10 @@ upsert_shortlist() {
   tavily=$(jq -n --arg cmd "$tavily_cmd" --argjson args "$tavily_args_json" \
         '{command:$cmd, args:$args}')
   jq_upsert "$cfg" mcpServers tavily "$tavily"
+  local pl
+  pl=$(jq -n --arg cmd "$pl_cmd" --argjson args "$pl_args_json" \
+        '{command:$cmd, args:$args}')
+  jq_upsert "$cfg" mcpServers plannotator-inbox "$pl"
 }
 
 register_devin() {
@@ -266,6 +272,10 @@ register_vscode() {
   tavily=$(jq -n --arg cmd "$tavily_cmd" --argjson args "$tavily_args_json" \
         '{name:"tavily", command:$cmd, args:$args}')
   code --add-mcp "$tavily"
+  local pl
+  pl=$(jq -n --arg cmd "$pl_cmd" --argjson args "$pl_args_json" \
+        '{name:"plannotator-inbox", command:$cmd, args:$args}')
+  code --add-mcp "$pl"
 }
 
 # --- per-agent MCP removal of a retired server (args: <server-name>) ---------
@@ -316,6 +326,9 @@ outfit_mcp_servers() {
   local tavily_cmd='{{ (index .mcpServers "tavily").command }}'
   local tavily_args=({{ range (index .mcpServers "tavily").args }}'{{ . }}' {{ end }})
   local tavily_args_json='{{ (index .mcpServers "tavily").args | toJson }}'
+  local pl_cmd='{{ (index .mcpServers "plannotator-inbox").command }}'
+  local pl_args=({{ range (index .mcpServers "plannotator-inbox").args }}'{{ . }}' {{ end }})
+  local pl_args_json='{{ (index .mcpServers "plannotator-inbox").args | toJson }}'
 
   # Literal env-var reference strings (NOT expanded here — each agent expands
   # them at runtime). Syntax differs per agent.
