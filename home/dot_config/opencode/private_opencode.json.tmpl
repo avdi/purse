@@ -31,4 +31,6 @@ untouched, so chezmoi stays the only writer. */ -}}
 {{- if lookPath "codegraph" -}}
 {{-   $_ := set $servers "codegraph" (dict "type" "local" "disabled" false "codemode" false "command" (list "codegraph" "serve" "--mcp")) -}}
 {{- end -}}
-{{ dict "$schema" "https://opencode.ai/config.json" "mcp" (dict "servers" $servers) | toPrettyJson }}
+{{- /* The Plannotator plugin carries the Inbox, with replies arriving as a new turn. */ -}}
+{{- $plugins := list (dict "package" "@plannotator/opencode@latest") -}}
+{{ dict "$schema" "https://opencode.ai/config.json" "mcp" (dict "servers" $servers) "plugins" $plugins | toPrettyJson }}

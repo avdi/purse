@@ -68,9 +68,9 @@ mcpServers:
     command: plannotator
     args: ["inbox", "mcp"]
     requiresEnv: []
-    # Claude gets the Inbox from the plannotator plugin, whose replies arrive
-    # as a new turn instead of waiting for the agent to call read_thread.
-    excludeAgents: [claude]
+    # Claude and opencode get the Inbox from plannotator plugins, whose replies
+    # arrive as a new turn instead of waiting for the agent to call read_thread.
+    excludeAgents: [claude, opencode]
 
 # Servers dropped from the shortlist. The rendered registries lose them on the
 # next apply by themselves; the merged ones in mcpAgents keep a server until
