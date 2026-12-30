@@ -1,5 +1,11 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# On Windows, `ruby -v` against C:\Ruby40-x64 takes ~500ms — exactly starship's
+# default command_timeout — so the ruby module intermittently gave up mid-prompt
+# with "Executing command ... timed out". Windows interpreter startup is simply
+# slower than the default assumes; give it room rather than see the warning.
+command_timeout = 1000
+
 format = """
 $username\
 $hostname\
@@ -101,6 +107,19 @@ $netns\
 $os\
 $shell\
 $character"""
+
+# ---------------------------------------------------------------------------
+# Ruby
+#
+# Starship's default `detect_extensions = ["rb"]` treats any directory holding a
+# loose .rb file as a Ruby project. Scratch scripts live in ~, so every single
+# prompt render in the home directory shelled out to `ruby -v` and paid ~500ms
+# for a version nobody asked about. A real project carries a Gemfile or a
+# .ruby-version, and those still trigger the module.
+# ---------------------------------------------------------------------------
+
+[ruby]
+detect_extensions = []
 
 # ---------------------------------------------------------------------------
 # Claude Code statusline
