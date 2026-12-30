@@ -47,3 +47,11 @@ AppData
 {{ if not (lookPath "agy") }}
 .gemini/config/mcp_config.json
 {{ end }}
+
+# purse-remount-drives repairs WSL's /mnt/<drive> mounts, so it is meaningless
+# anywhere but a WSL distro. Windows especially: an extensionless file on PATH
+# resolves as an Application with no shell association, which is what popped the
+# "How do you want to open this file?" picker for purse-install-extras above.
+{{ if ne .chezmoi.os "linux" }}
+.local/bin/purse-remount-drives
+{{ end }}

@@ -1,0 +1,103 @@
+#!/bin/sh
+# purse-remount-drives - put /mnt/<drive> back after WSL's 9p link drops it.
+#
+# When the drvfs link dies, /mnt/c is still "mounted" but every read fails, and
+# the reflex is to umount and mount it again by hand. A hand-rolled
+#
+#     mount -t drvfs C: /mnt/c
+#
+# comes back WITHOUT the [automount] options from /etc/wsl.conf - no metadata,
+# no uid - and stacks on top of the good mount rather than replacing it. From
+# then on chmod and chown under /mnt/c report success and change nothing, while
+# anything that already carries WSL metadata keeps reading at its old owner.
+# That is how ~/.ssh ended up unreadable: stored as root:root 0700, with no way
+# to chown it back.
+#
+# So: pop every mount stacked at the mountpoint, then mount exactly one, with
+# the options wsl.conf asked for.
+#
+# Usage:  purse-remount-drives [letter ...]     (default: c)
+#         sudo is re-invoked automatically when needed.
+
+set -e
+
+if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+fi
+
+# The uid/gid the mount should belong to: the user who called sudo, not root.
+MOUNT_UID="${SUDO_UID:-1000}"
+MOUNT_GID="${SUDO_GID:-1000}"
+
+# [automount] options from wsl.conf, so this agrees with how WSL would have
+# mounted the drive itself. Falls back to a sane metadata mount when unset.
+wsl_conf_options() {
+    opts=$(awk '
+        /^[[:space:]]*\[/ { in_section = ($0 ~ /\[automount\]/); next }
+        in_section && /^[[:space:]]*options[[:space:]]*=/ {
+            sub(/^[^=]*=[[:space:]]*/, "")
+            gsub(/^"|"$/, "")
+            print
+            exit
+        }
+    ' /etc/wsl.conf 2>/dev/null)
+    [ -n "$opts" ] || opts="metadata,umask=0022,fmask=0011"
+    case ",$opts," in
+        *,uid=*) ;;
+        *) opts="uid=$MOUNT_UID,$opts" ;;
+    esac
+    case ",$opts," in
+        *,gid=*) ;;
+        *) opts="gid=$MOUNT_GID,$opts" ;;
+    esac
+    printf '%s' "$opts"
+}
+
+OPTIONS=$(wsl_conf_options)
+[ $# -gt 0 ] || set -- c
+
+for letter in "$@"; do
+    lower=$(printf '%s' "$letter" | tr 'A-Z' 'a-z')
+    upper=$(printf '%s' "$letter" | tr 'a-z' 'A-Z')
+    point="/mnt/$lower"
+
+    mkdir -p "$point"
+
+    # Pop the whole stack. A dead 9p mount is usually busy, so fall back to a
+    # lazy detach - the mount leaves the namespace now and releases once the
+    # last reference to it goes.
+    guard=0
+    while grep -q " $point " /proc/self/mountinfo 2>/dev/null; do
+        guard=$((guard + 1))
+        if [ "$guard" -gt 16 ]; then
+            echo "purse-remount-drives: $point will not unmount; giving up" >&2
+            break
+        fi
+        umount "$point" 2>/dev/null || umount -l "$point" 2>/dev/null || break
+    done
+
+    if mount -t drvfs "$upper:" "$point" -o "$OPTIONS"; then
+        echo "purse-remount-drives: $point <- $upper: ($OPTIONS)"
+    else
+        echo "purse-remount-drives: FAILED to mount $upper: at $point" >&2
+        exit 1
+    fi
+
+    # Prove it: a mount that lists is a mount that works. Metadata writes are
+    # the whole point, so check one rather than assume.
+    if ! ls "$point" >/dev/null 2>&1; then
+        echo "purse-remount-drives: $point mounted but will not list" >&2
+        exit 1
+    fi
+    probe="$point/.purse-remount-probe.$$"
+    if : > "$probe" 2>/dev/null; then
+        chmod 600 "$probe" 2>/dev/null || true
+        mode=$(stat -c '%a' "$probe" 2>/dev/null || echo '?')
+        rm -f "$probe"
+        if [ "$mode" != "600" ]; then
+            echo "purse-remount-drives: WARNING - WSL metadata is not sticking on $point (chmod gave $mode, wanted 600)." >&2
+            echo "purse-remount-drives: either the volume is exFAT/FAT, which has nowhere to store it, or another" >&2
+            echo "purse-remount-drives: mount is still shadowing this one. Check: grep ' $point ' /proc/self/mountinfo" >&2
+        fi
+    fi
+done
